@@ -1,0 +1,200 @@
+/* ── reset & tokens ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:      #07080f;
+  --accent:  #00c896;
+  --text:    #dde3ef;
+  --muted:   #596276;
+  --border:  #1a1f30;
+  --mono:    'JetBrains Mono', monospace;
+  --sans:    'Inter', system-ui, sans-serif;
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: clip;
+}
+
+/* ── canvas background ── */
+#mol-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  opacity: 0.35;
+}
+
+/* ── layout ── */
+.page {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+
+header, footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  backdrop-filter: blur(8px);
+  background: rgba(7, 8, 15, 0.6);
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+header { padding: 2rem 3rem;   border-bottom: 1px solid var(--border); }
+footer { padding: 1.6rem 3rem; border-top:    1px solid var(--border); }
+
+/* ── header ── */
+.logo {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 1.1rem;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  text-decoration: none;
+}
+.logo span { color: var(--accent); }
+
+.stealth-badge {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  padding: 0.2em 0.9em 0.2em 1.2em;
+  border-radius: 2px;
+  position: relative;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.stealth-badge::before {
+  content: '';
+  position: absolute;
+  left: 0.4em;
+  top: 50%;
+  width: 0.35em;
+  height: 0.35em;
+  background: var(--accent);
+  border-radius: 50%;
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1;   transform: translateY(-50%) scale(1); }
+  50%      { opacity: 0.3; transform: translateY(-50%) scale(0.6); }
+}
+
+/* ── main / hero ── */
+main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6rem 2rem;
+  text-align: center;
+}
+
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 2.4rem;
+}
+
+/* ── marquee ── */
+.marquee-wrap {
+  width: calc(100vw - 4rem);
+  max-width: 100%;
+  overflow: hidden;
+  margin-bottom: 3.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+          mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+
+.marquee-track {
+  display: flex;
+  white-space: nowrap;
+}
+.marquee-track--left  { animation: scroll-left  38s linear infinite; }
+.marquee-track--right { animation: scroll-right 42s linear infinite; }
+
+@keyframes scroll-left  { to { transform: translateX(-50%); } }
+@keyframes scroll-right { from { transform: translateX(-50%); } }
+
+.marquee-track span {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 0 1.4rem;
+  transition: color 0.2s;
+}
+.marquee-track span:hover { color: var(--accent); }
+.marquee-track .sep {
+  color: var(--border);
+  padding: 0;
+  pointer-events: none;
+}
+
+/* ── buttons ── */
+.cta-row {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.btn {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 0.75em 1.8em;
+  border-radius: 2px;
+  transition: all 0.2s;
+}
+.btn-primary {
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 700;
+}
+.btn-primary:hover { background: #00e0aa; }
+.btn-ghost {
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+.btn-ghost:hover { border-color: var(--muted); color: var(--text); }
+
+/* ── footer ── */
+footer p {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--muted);
+  letter-spacing: 0.05em;
+}
+footer a {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.2s;
+  letter-spacing: 0.05em;
+}
+footer a:hover { color: var(--accent); }
+
+/* ── responsive ── */
+@media (max-width: 640px) {
+  header, footer { padding: 1.2rem 1.4rem; }
+}
