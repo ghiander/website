@@ -99,3 +99,84 @@ buildMarquee('.marquee-track--right', KEYWORDS.right);
   frame();
   window.addEventListener('resize', () => { resize(); init(); });
 })();
+
+// ── publications ──
+(function () {
+  const AUTHOR_ID  = '1381233727';
+  const API_URL    = `https://api.semanticscholar.org/graph/v1/author/${AUTHOR_ID}/papers`
+                   + `?fields=title,year,venue,citationCount,externalIds&limit=50`;
+
+  // Papers attributed to a split/abbreviated profile on Semantic Scholar
+  // and therefore missing from the author query.
+  const EXTRA_IDS  = ['e1a7f8f0f139636a77594b541c187d3ee966ff4b'];
+  const EXTRA_URL  = `https://api.semanticscholar.org/graph/v1/paper/batch`;
+
+  const pubBox   = document.getElementById('pub-box');
+  const pubList  = document.getElementById('pub-list');
+  let   loaded   = false;
+
+  pubBox.addEventListener('toggle', () => {
+    if (!pubBox.open || loaded) return;
+    loaded = true;
+
+    pubList.innerHTML = '<li class="pub-loading">Loading…</li>';
+
+    const authorFetch = fetch(API_URL).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    const extraFetch  = fetch(EXTRA_URL + '?fields=title,year,venue,citationCount,externalIds', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ids: EXTRA_IDS }),
+    }).then(r => r.ok ? r.json() : []).catch(() => []);
+
+    Promise.all([authorFetch, extraFetch])
+      .then(([authorData, extraData]) => {
+        const papers = [...(authorData.data || []), ...(Array.isArray(extraData) ? extraData : [])];
+        render(papers);
+      })
+      .catch(() => { pubList.innerHTML = '<li class="pub-error">Could not load publications.</li>'; });
+  });
+
+  function render(papers) {
+    // Dedup by a normalised prefix of the title (alphanumeric only, first 60 chars).
+    // Covers cases where the same paper appears with minor wording/punctuation
+    // differences (e.g. "ELN" vs "Electronic Lab Notebook"). When a collision
+    // occurs, keep whichever record is most complete (DOI > venue > citations).
+    const score = p => (p.externalIds && p.externalIds.DOI ? 4 : 0)
+                     + (p.venue ? 2 : 0)
+                     + (p.citationCount || 0) / 1000;
+    const key = t => t.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 60);
+
+    const best = new Map();
+    for (const p of papers) {
+      const k = key(p.title);
+      const prev = best.get(k);
+      if (!prev || score(p) > score(prev)) best.set(k, p);
+    }
+
+    const unique = [...best.values()].sort((a, b) => (b.year || 0) - (a.year || 0));
+
+    pubList.innerHTML = unique.map(p => {
+      const doi   = p.externalIds && p.externalIds.DOI;
+      const href  = doi ? `https://doi.org/${doi}` : null;
+      const title = href
+        ? `<a class="pub-title" href="${href}" target="_blank" rel="noopener">${esc(p.title)}</a>`
+        : `<span class="pub-title">${esc(p.title)}</span>`;
+      const venue = p.venue ? `<span class="pub-venue">${esc(p.venue)}</span>` : '';
+      return `<li class="pub-item">
+        ${title}
+        <div class="pub-meta">
+          <span class="pub-year">${p.year || '—'}</span>
+          ${venue}
+        </div>
+      </li>`;
+    }).join('');
+  }
+
+  function esc(str) {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+}());
